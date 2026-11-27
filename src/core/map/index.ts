@@ -1,7 +1,7 @@
 import { hasErrors } from "../diagnostics.js";
 import { lint } from "../lint/index.js";
 import { flattenAttrs, type NAttribute, type NCategory, type NEnd, type NModel, type NRelationship } from "../normalize.js";
-import type { MappingExplanation, MappingRelation, MappingResponse, MappingResult, MappingStep } from "./types.js";
+import type { MappingColumn, MappingExplanation, MappingRelation, MappingResponse, MappingResult, MappingStep } from "./types.js";
 import { dependencyOrder } from "./format.js";
 export type * from "./types.js";
 export type { MappingFormat } from "./format.js";
@@ -117,10 +117,12 @@ export function mapModel(model: NModel): MappingResponse {
     result.relations.push(relation);
     return relation;
   };
-  const column = (owner: MappingRelation, name: string, sourceIds: string[], notNull = false, reserved: ReadonlySet<string> = new Set()) => {
+  const column = (owner: MappingRelation, name: string, sourceIds: string[], notNull = false, reserved: ReadonlySet<string> = new Set(), type?: string) => {
     const used = new Set([...owner.columns.map((c) => c.name.toLowerCase()), ...reserved]);
     const actual = allocate(name, used, sourceIds.join(", "));
-    owner.columns.push({ name: actual, sourceIds, notNull });
+    const col: MappingColumn = { name: actual, sourceIds, notNull };
+    if (type !== undefined) col.type = type;
+    owner.columns.push(col);
     return actual;
   };
   const key = (owner: MappingRelation, names: string[], primary = false) => {
@@ -141,16 +143,22 @@ export function mapModel(model: NModel): MappingResponse {
         mapped.set(attr.name, []);
       } else if (attr.parts.length) {
         mapped.set(attr.name, [...attrs(owner, attr.parts, base).values()].flat());
-      } else mapped.set(attr.name, [column(owner, base, [attr.id])]);
+      } else mapped.set(attr.name, [column(owner, base, [attr.id], false, undefined, attr.type)]);
     }
     return mapped;
   };
   const copyPk = (owner: MappingRelation, target: MappingRelation, prefix: string, sources: string[], notNull: boolean, reuse = false, reserved?: ReadonlySet<string>) => {
     const columns = target.primaryKey.map((pk) => {
       const base = prefix ? `${prefix}_${pk}` : pk;
+      const refType = target.columns.find((c) => c.name === pk)?.type;
       const existing = reuse ? owner.columns.find((c) => c.name === base) : undefined;
-      if (existing) { existing.sourceIds = distinct([...existing.sourceIds, ...sources]); existing.notNull ||= notNull; return existing.name; }
-      return column(owner, base, sources, notNull, reserved);
+      if (existing) {
+        existing.sourceIds = distinct([...existing.sourceIds, ...sources]);
+        existing.notNull ||= notNull;
+        if (existing.type === undefined && refType !== undefined) existing.type = refType;
+        return existing.name;
+      }
+      return column(owner, base, sources, notNull, reserved, refType);
     });
     owner.foreignKeys.push({ columns, references: { relation: target.name, columns: [...target.primaryKey] }, sourceIds: sources });
     return columns;
@@ -227,7 +235,10 @@ export function mapModel(model: NModel): MappingResponse {
     entityTables.set(name, out);
     // The category key comes first so its columns lead the table, before the category's own attributes.
     const unionKey = !category ? [] : sharedKey
-      ? unionTables[0]!.primaryKey.map((pk) => column(out, pk, [e.id, category.id, ...unionTables.map((t) => t.columns.find((c) => c.name === pk)?.sourceIds ?? []).flat()], true, reservedAttributes.get(e.id)))
+      ? unionTables[0]!.primaryKey.map((pk) => {
+          const refType = unionTables[0]!.columns.find((c) => c.name === pk)?.type;
+          return column(out, pk, [e.id, category.id, ...unionTables.map((t) => t.columns.find((c) => c.name === pk)?.sourceIds ?? []).flat()], true, reservedAttributes.get(e.id), refType);
+        })
       : [column(out, `${e.name}_id`, [e.id, category.id], true, reservedAttributes.get(e.id))];
     const own = attrs(out, e.attrs);
     const expand = (names: string[]) => names.flatMap((n) => own.get(n) ?? []);

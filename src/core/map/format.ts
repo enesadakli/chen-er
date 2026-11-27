@@ -1,3 +1,4 @@
+import { isSqlTypeName } from "../sqltype.js";
 import type { MappingForeignKey, MappingRelation, MappingResult } from "./types.js";
 
 export type MappingFormat = "text" | "md" | "sql" | "json";
@@ -46,13 +47,19 @@ const fkSql = (fk: MappingForeignKey) => `FOREIGN KEY (${names(fk.columns)}) REF
 const comment = (s: string) => s.replace(/[\r\n]+/g, " ");
 
 export function mappingSql(result: MappingResult, defaultType = "TEXT"): string {
-  // A type declaration, never an arbitrary SQL fragment. Allow e.g. VARCHAR(100), DECIMAL(10,2).
-  if (!/^[A-Za-z][A-Za-z0-9_]*(?:\s+[A-Za-z][A-Za-z0-9_]*)*(?:\(\s*\d+\s*(?:,\s*\d+\s*)?\))?(?:\[\])?$/.test(defaultType) || /\b(?:NOT|NULL|DEFAULT|REFERENCES|CHECK|PRIMARY|UNIQUE|CONSTRAINT)\b/i.test(defaultType)) {
+  if (!isSqlTypeName(defaultType)) {
     throw new Error("Default type must be a SQL type name with optional size/precision; SQL clauses are not allowed.");
   }
   const created = new Set<string>();
   const deferred: string[] = [];
-  const blocks = ["-- Types are placeholders: the ER model declares no data types. Review before execution."];
+  const allColumns = result.relations.flatMap((r) => r.columns);
+  const typedCount = allColumns.filter((c) => c.type !== undefined).length;
+  const header = typedCount === 0
+    ? "-- Types are placeholders: the ER model declares no data types. Review before execution."
+    : typedCount === allColumns.length
+      ? "-- Column types come from the ER model."
+      : `-- Untyped columns use the placeholder ${defaultType}: the ER model declares no type for them. Review before execution.`;
+  const blocks = [header];
   for (const relation of dependencyOrder(result.relations)) {
     created.add(relation.name);
     const inline = relation.foreignKeys.filter((fk) => {
@@ -64,7 +71,7 @@ export function mappingSql(result: MappingResult, defaultType = "TEXT"): string 
       ...relation.steps.map((s) => `-- Step ${s.step}: ${comment(s.reason)}`),
       `CREATE TABLE ${quoteIdentifier(relation.name)} (`,
       [
-        ...relation.columns.map((c) => `${quoteIdentifier(c.name)} ${defaultType}${c.notNull ? " NOT NULL" : ""}`),
+        ...relation.columns.map((c) => `${quoteIdentifier(c.name)} ${c.type ?? defaultType}${c.notNull ? " NOT NULL" : ""}`),
         `PRIMARY KEY (${names(relation.primaryKey)})`,
         ...relation.uniqueKeys.map((key) => `UNIQUE (${names(key)})`),
         ...inline.map(fkSql),

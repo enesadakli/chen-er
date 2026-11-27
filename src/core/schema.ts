@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSqlTypeName } from "./sqltype.js";
 
 /**
  * Structural schema of a `.er.yaml` model (version 1).
@@ -23,13 +24,30 @@ export const AttributeObject = z
   .object({
     name: Identifier.describe("Attribute name, unique within its owner."),
     label: z.string().optional().describe("Display text if different from name."),
+    type: z
+      .string()
+      .refine(
+        isSqlTypeName,
+        "type must be a SQL type name with optional size/precision, e.g. VARCHAR(100) or DECIMAL(10,2); SQL clauses are not allowed",
+      )
+      .optional()
+      .describe("SQL column type used by chen map, e.g. VARCHAR(100), INTEGER, DATE. Not drawn in the diagram."),
     get parts() {
       return z.array(Attribute).min(2).optional().describe("Component attributes: makes this a composite attribute.");
     },
     multivalued: z.boolean().optional().describe("Drawn as a double ellipse."),
     derived: z.boolean().optional().describe("Drawn as a dashed ellipse."),
   })
-  .strict();
+  .strict()
+  .superRefine((attr, ctx) => {
+    if (attr.parts && attr.type !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["type"],
+        message: "type is not allowed on a composite attribute; put types on its parts",
+      });
+    }
+  });
 
 export const Attribute: z.ZodType<string | z.infer<typeof AttributeObject>> = z.union([Identifier, AttributeObject]);
 

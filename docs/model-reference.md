@@ -17,7 +17,7 @@ entities:
     keys: [[EmployeeId], [Email]]
 ```
 
-`keys: [[A], [B]]` declares two candidate keys; `[[A, B]]` declares one composite key. Keys reference top-level attributes and draw solid underlines. Attributes may be identifier strings or objects with `name`, optional `label`, `parts`, `multivalued` and `derived`. Composite parts need at least two attributes. Multivalued attributes draw double ellipses; derived attributes draw dashed ellipses.
+`keys: [[A], [B]]` declares two candidate keys; `[[A, B]]` declares one composite key. Keys reference top-level attributes and draw solid underlines. Attributes may be identifier strings or objects with `name`, optional `label`, `type`, `parts`, `multivalued` and `derived`. `type` is an optional SQL column type (for example `VARCHAR(100)` or `DECIMAL(10,2)`) used only by `chen map`; it is not drawn and is not allowed on composite attributes. Composite parts need at least two attributes. Multivalued attributes draw double ellipses; derived attributes draw dashed ellipses.
 
 ## Relationships and participation
 

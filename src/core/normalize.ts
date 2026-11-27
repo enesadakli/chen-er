@@ -20,6 +20,7 @@ export interface NAttribute {
   id: string;
   name: string;
   label: string;
+  type?: string;
   /** Model name of the owning entity or relationship. */
   owner: string;
   ownerKind: "entity" | "relationship";
@@ -168,7 +169,7 @@ export function parseModel(text: string): ParseResult {
   const raw = doc.toJS();
   const parsed = Model.safeParse(raw);
   if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
+    for (const issue of flattenIssues(parsed.error.issues)) {
       const path = issue.path.map(String).join(".");
       diagnostics.push({
         rule: "schema",
@@ -183,6 +184,26 @@ export function parseModel(text: string): ParseResult {
   }
 
   return { model: normalize(parsed.data, locate), diagnostics };
+}
+
+type SchemaIssue = { code: string; path: PropertyKey[]; message: string; errors?: SchemaIssue[][] };
+
+function flattenIssues(issues: readonly SchemaIssue[], prefix: PropertyKey[] = []): { path: PropertyKey[]; message: string }[] {
+  const out: { path: PropertyKey[]; message: string }[] = [];
+  for (const issue of issues) {
+    const fullPath = [...prefix, ...issue.path];
+    if (issue.code === "invalid_union" && issue.errors?.length) {
+      const specific = issue.errors.filter(
+        (branch) => branch.length > 0 && !branch.every((sub) => sub.code === "invalid_type" && sub.path.length === 0),
+      );
+      if (specific.length === 1) {
+        out.push(...flattenIssues(specific[0]!, fullPath));
+        continue;
+      }
+    }
+    out.push({ path: fullPath, message: issue.message });
+  }
+  return out;
 }
 
 export function normalize(input: ModelInput, locate: NModel["locate"] = () => undefined): NModel {
@@ -299,6 +320,7 @@ function normAttr(
     id,
     name: spec.name,
     label: ("label" in spec && spec.label) || spec.name,
+    ...("type" in spec && spec.type !== undefined ? { type: spec.type } : {}),
     owner,
     ownerKind,
     parent: parent?.id,

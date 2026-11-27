@@ -295,6 +295,10 @@
               "description": "Display text if different from name.",
               "type": "string"
             },
+            "type": {
+              "description": "SQL column type used by chen map, e.g. VARCHAR(100), INTEGER, DATE. Not drawn in the diagram.",
+              "type": "string"
+            },
             "parts": {
               "description": "Component attributes: makes this a composite attribute.",
               "minItems": 2,

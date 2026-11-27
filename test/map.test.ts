@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { stringify } from "yaml";
 import { mapText } from "../src/app/map.js";
-import { normalize } from "../src/core/normalize.js";
-import { mapModel, mappingMarkdown, mappingSql, type MappingResult } from "../src/core/map/index.js";
+import { normalize, parseModel } from "../src/core/normalize.js";
+import { formatMapping, mapModel, mappingMarkdown, mappingSql, mappingText, type MappingResult } from "../src/core/map/index.js";
 import type { CategoryInput, ModelInput } from "../src/core/schema.js";
 
 const entity = (name: string) => ({ attrs: [name, "Description"], keys: [[name]] });
@@ -401,5 +401,156 @@ describe("EER mapping diagnostics and notes", () => {
     ] }));
     expect(response.mapping).toBeUndefined();
     expect(response.diagnostics.some((d) => d.rule === rule && d.severity === "error")).toBe(true);
+  });
+});
+
+describe("attribute types", () => {
+  it("carries typed entity, composite part, and relationship attributes into SQL and JSON without changing text/md", () => {
+    const result = mapping({
+      entities: {
+        SHOP: {
+          attrs: [
+            { name: "ShopId", type: "INTEGER" },
+            { name: "Address", parts: [{ name: "City", type: "VARCHAR(80)" }, "Street"] },
+            { name: "Turnover", type: "DECIMAL(10,2)", derived: true },
+          ],
+          keys: [["ShopId"]],
+        },
+        ITEM: {
+          attrs: [{ name: "ItemId", type: "BIGINT" }],
+          keys: [["ItemId"]],
+        },
+      },
+      relationships: {
+        SELLS: {
+          ends: [{ entity: "SHOP", card: "0..N" }, { entity: "ITEM", card: "0..N" }],
+          attrs: [{ name: "Price", type: "DECIMAL(8,2)" }],
+        },
+      },
+    });
+    const shop = table(result, "SHOP");
+    expect(shop.columns.find((c) => c.name === "ShopId")?.type).toBe("INTEGER");
+    expect(shop.columns.find((c) => c.name === "Address_City")?.type).toBe("VARCHAR(80)");
+    const street = shop.columns.find((c) => c.name === "Address_Street")!;
+    expect("type" in street).toBe(false);
+    expect(table(result, "SELLS").columns.find((c) => c.name === "Price")?.type).toBe("DECIMAL(8,2)");
+
+    const sql = mappingSql(result);
+    expect(sql).toContain("ShopId INTEGER NOT NULL");
+    expect(sql).toContain("Address_City VARCHAR(80)");
+    expect(sql).toContain("Address_Street TEXT");
+    expect(sql).toContain("Price DECIMAL(8,2)");
+
+    const json = JSON.parse(formatMapping(result, "json")) as MappingResult;
+    const jsonShop = json.relations.find((r) => r.name === "SHOP")!;
+    expect(jsonShop.columns.find((c) => c.name === "ShopId")).toMatchObject({ name: "ShopId", type: "INTEGER" });
+    expect("type" in jsonShop.columns.find((c) => c.name === "Address_Street")!).toBe(false);
+
+    expect(mappingText(result)).not.toContain("INTEGER");
+    expect(mappingMarkdown(result)).not.toContain("INTEGER");
+  });
+
+  it("inherits FK column types across relationships, weak owners, subclasses (including reuse), and categories", () => {
+    const result = mapping({
+      entities: {
+        OWNER: { attrs: [{ name: "OwnerId", type: "UUID" }], keys: [["OwnerId"]] },
+        UNIT: { weak: true, attrs: [{ name: "UnitNo", type: "SMALLINT" }], partialKey: ["UnitNo"] },
+        STAFF: { attrs: [{ name: "StaffId", type: "INTEGER" }], keys: [["StaffId"]] },
+        CLINICIAN: { attrs: ["StaffId", { name: "License", type: "VARCHAR(32)" }], keys: [["License"]] },
+        SEDAN: { attrs: [{ name: "Vin", type: "CHAR(17)" }], keys: [["Vin"]] },
+        VAN: { attrs: [{ name: "Vin", type: "VARCHAR(20)" }], keys: [["Vin"]] },
+        LEASED: { attrs: [{ name: "Until", type: "DATE" }] },
+        CLUB: { attrs: [{ name: "ClubCode", type: "VARCHAR(12)" }], keys: [["ClubCode"]] },
+        PAYER: { attrs: [{ name: "Email", type: "VARCHAR(120)" }] },
+      },
+      relationships: {
+        OWNS: { identifies: "UNIT", ends: [{ entity: "OWNER", card: "0..N" }, { entity: "UNIT", card: "1..1" }] },
+        MANAGES: { ends: [{ entity: "STAFF", card: "0..N" }, { entity: "OWNER", card: "0..1" }] },
+      },
+      specializations: [
+        { supertype: "STAFF", subtypes: ["CLINICIAN"], disjointness: "disjoint", completeness: "partial" },
+      ],
+      categories: [
+        { supertypes: ["SEDAN", "VAN"], subtype: "LEASED", completeness: "partial" },
+        { supertypes: ["OWNER", "CLUB"], subtype: "PAYER", completeness: "partial" },
+      ],
+    });
+
+    expect(table(result, "OWNER").columns.find((c) => c.name === "STAFF_StaffId")?.type).toBe("INTEGER");
+    expect(table(result, "UNIT").columns.find((c) => c.name === "OWNER_OwnerId")?.type).toBe("UUID");
+    // Subclass 8A reuse branch copies superclass PK type when the declared subclass column is untyped.
+    expect(table(result, "CLINICIAN").columns.find((c) => c.name === "StaffId")?.type).toBe("INTEGER");
+    // Category with shared key inherits from first superclass table (SEDAN).
+    expect(table(result, "LEASED").columns.find((c) => c.name === "Vin")?.type).toBe("CHAR(17)");
+    // Category with surrogate key has no type on the surrogate key or its superclass FKs.
+    expect("type" in table(result, "PAYER").columns.find((c) => c.name === "PAYER_id")!).toBe(false);
+    expect("type" in table(result, "CLUB").columns.find((c) => c.name === "PAYER_id")!).toBe(false);
+  });
+
+  it("applies types to multivalued value columns and inherits the owner FK type", () => {
+    const result = mapping({
+      entities: {
+        SHOP: {
+          attrs: [
+            { name: "ShopId", type: "INTEGER" },
+            { name: "Phones", type: "VARCHAR(30)", multivalued: true },
+            { name: "Contact", multivalued: true, parts: [{ name: "Kind", type: "VARCHAR(20)" }, { name: "Number", type: "VARCHAR(30)" }] },
+          ],
+          keys: [["ShopId"]],
+        },
+      },
+    });
+    const phones = table(result, "SHOP_Phones");
+    expect(phones.columns.find((c) => c.name === "SHOP_ShopId")?.type).toBe("INTEGER");
+    expect(phones.columns.find((c) => c.name === "Phones")?.type).toBe("VARCHAR(30)");
+
+    const contact = table(result, "SHOP_Contact");
+    expect(contact.columns.find((c) => c.name === "SHOP_ShopId")?.type).toBe("INTEGER");
+    expect(contact.columns.find((c) => c.name === "Contact_Kind")?.type).toBe("VARCHAR(20)");
+    expect(contact.columns.find((c) => c.name === "Contact_Number")?.type).toBe("VARCHAR(30)");
+  });
+
+  it("emits the three SQL header variants for untyped, fully typed, and mixed models", () => {
+    const none = mapping({ entities: { A: { attrs: ["Id", "Name"], keys: [["Id"]] } } });
+    expect(mappingSql(none).split("\n")[0]).toBe(
+      "-- Types are placeholders: the ER model declares no data types. Review before execution.",
+    );
+
+    const all = mapping({
+      entities: { A: { attrs: [{ name: "Id", type: "INTEGER" }, { name: "Name", type: "VARCHAR(100)" }], keys: [["Id"]] } },
+    });
+    expect(mappingSql(all).split("\n")[0]).toBe("-- Column types come from the ER model.");
+
+    const mixed = mapping({
+      entities: { A: { attrs: [{ name: "Id", type: "INTEGER" }, "Name"], keys: [["Id"]] } },
+    });
+    expect(mappingSql(mixed, "VARCHAR(255)").split("\n")[0]).toBe(
+      "-- Untyped columns use the placeholder VARCHAR(255): the ER model declares no type for them. Review before execution.",
+    );
+  });
+
+  it("rejects invalid SQL types during model parsing", () => {
+    for (const bad of ["TEXT NOT NULL", "INTEGER); DROP TABLE A; --", "VARCHAR(10) DEFAULT 'x'", ""]) {
+      const parsed = parseModel(stringify({
+        version: 1,
+        entities: { A: { attrs: [{ name: "Id", type: bad }], keys: [["Id"]] } },
+      }));
+      expect(parsed.model).toBeUndefined();
+      expect(parsed.diagnostics.some((d) => d.severity === "error" && d.message.includes("SQL type name"))).toBe(true);
+    }
+  });
+
+  it("rejects a type declared on a composite attribute", () => {
+    const parsed = parseModel(stringify({
+      version: 1,
+      entities: {
+        A: {
+          attrs: ["Id", { name: "Address", type: "TEXT", parts: ["City", "Street"] }],
+          keys: [["Id"]],
+        },
+      },
+    }));
+    expect(parsed.model).toBeUndefined();
+    expect(parsed.diagnostics.some((d) => d.severity === "error" && d.message.includes("composite"))).toBe(true);
   });
 });

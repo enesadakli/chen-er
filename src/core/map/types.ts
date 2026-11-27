@@ -8,6 +8,7 @@ export interface MappingExplanation {
 }
 export interface MappingColumn {
   name: string;
+  type?: string;
   sourceIds: string[];
   notNull: boolean;
 }

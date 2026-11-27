@@ -118,10 +118,12 @@ Tables are returned in a stable FK dependency order. SQL creates dependencies
 first, with self-FKs inline. A cycle defers forward FKs to `ALTER TABLE ... ADD
 FOREIGN KEY` after the tables; this requires a dialect supporting that statement
 (SQLite does not). SQL uses double-quoted identifiers for keywords or unusual
-names. Every column gets the `--default-type` placeholder (default `TEXT`),
-validated as a type declaration rather than arbitrary SQL. The first SQL comment
-says types are placeholders. Types, collations, delete/update actions and extra
-business constraints need a database-specific review.
+names. Columns use the attribute's `type` when declared, foreign keys copy the
+referenced key's type, and only untyped columns get the `--default-type`
+placeholder (default `TEXT`), validated as a type declaration rather than
+arbitrary SQL. The first SQL comment reflects whether all, some, or no columns
+carry model types. Types, collations, delete/update actions and extra business
+constraints need a database-specific review.
 
 Models with missing/unstored keys, empty multivalued value identities,
 ambiguous multiple identifying relationships, cyclic identity dependencies,
