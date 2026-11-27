@@ -12,8 +12,9 @@ npx chen-erd map examples/ternary.er.yaml --format json
 chen map model.er.yaml --format sql --default-type 'VARCHAR(100)'
 ```
 
-The default format is `text`. Markdown underlines PK columns; text marks them
-`[PK]`. Each block lists FKs, UNIQUE constraints and every step contributing to
+The default format is `text`; the others are `md`, `sql`, `json`, `svg` and
+`png` (the last two draw the schema diagram below). Markdown underlines PK
+columns; text marks them `[PK]`. Each block lists FKs, UNIQUE constraints and every step contributing to
 that table, with model element ids. JSON contains `relations`, `notes` and CLI/MCP
 `diagnostics`. A relation has `columns` (name, source ids, nullability),
 `primaryKey`, `uniqueKeys`, `foreignKeys`, producing `step`/`reason`/`elementIds`,
@@ -28,6 +29,21 @@ parsing, unknown references and every other lint error block mapping. Missing ke
 or keys involving derived/multivalued components are additional mapping errors;
 the mapper never invents surrogate ids, except the step 9 surrogate key of a
 category whose superclasses have different keys.
+
+## Schema diagram
+
+```sh
+chen map examples/company-project.er.yaml --format svg -o company-project.schema.svg
+chen map examples/company-project.er.yaml --format png -o company-project.schema.png
+```
+
+The diagram draws each relation as its name above a row of column cells, PK
+columns underlined, with an arrow from every foreign key to the primary key it
+references, in the style of the Elmasri & Navathe relational schema figures.
+`svg` prints to stdout without `-o`; `png` needs `-o`. MCP `map_er` returns the
+same SVG as `svg` when `diagram` is true.
+
+![Relational schema of company-project](mapping/company-project.schema.svg)
 
 ## Rules implemented
 

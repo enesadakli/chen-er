@@ -146,7 +146,7 @@ The installed package provides `chen`, `chen-erd` and `chen-er-mcp`.
 | --- | --- |
 | `chen init model.er.yaml` | Create a starter model (`--empty` for a blank model, `--title <text>` to name it); refuses to overwrite unless `--force` is supplied. |
 | `chen lint model.er.yaml` | Check parsing and model rules; `--json` returns machine-readable diagnostics. |
-| `chen map model.er.yaml --format md` | Map ER elements to tables with course step explanations; formats: text, md, sql, json. |
+| `chen map model.er.yaml --format md` | Map ER elements to tables with course step explanations; formats: text, md, sql, json, svg, png (schema diagram; png needs `-o`). |
 | `chen render model.er.yaml --png --report` | Write SVG/PNG and print overlap, crossing and compactness measurements. |
 | `chen render model.er.yaml --engine stress --fresh` | Choose another engine and ignore saved positions; pins still apply. |
 | `chen serve model.er.yaml` | Start the local viewer. |
@@ -161,6 +161,7 @@ CLI exit codes: 0 success, 1 model errors, 2 usage or I/O failure. Rendering wri
 chen map model.er.yaml --format md
 chen map model.er.yaml --format sql --default-type TEXT --out tables.sql
 chen map model.er.yaml --format json
+chen map model.er.yaml --format png -o schema.png
 ```
 
 Mapping implements steps 1–7, specialization option 8A and union types (step 9). Every table lists the

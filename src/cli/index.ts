@@ -39,8 +39,8 @@ program.command("lint")
 
 program.command("map").description("map ER elements to relations with course step explanations")
   .argument("<model>", "path to a .er.yaml model")
-  .addOption(new Option("--format <name>", "output format").choices(["text", "md", "sql", "json"]).default("text"))
-  .option("-o, --out <file>", "write the mapping to a file")
+  .addOption(new Option("--format <name>", "output format").choices(["text", "md", "sql", "json", "svg", "png"]).default("text"))
+  .option("-o, --out <file>", "write the mapping to a file (required for png)")
   .option("--default-type <type>", "placeholder SQL column type", "TEXT")
   .action(async (model: string, options: import("./commands.js").MapCommandOptions) => print(await mapCommand(model, options)));
 

@@ -17,7 +17,7 @@ With a source checkout, replace `chen` with `npx tsx src/cli/index.ts`.
 
 For relational design, run `chen map model.er.yaml --format md` after checking
 the model; use `--format sql --default-type TEXT --out tables.sql` for SQL or
-`--format json` for table metadata. Each table explains its producing course
+`--format json` for table metadata; `--format svg` or `--format png -o schema.png` draws the relational schema diagram. Each table explains its producing course
 step (1–7, specialization option 8A, category step 9) and later FK additions. Read notes for
 unenforced constraints, name collisions and the n-ary participation caveat in
 `docs/mapping.md`. SQL types are placeholders. Fix errors before mapping.

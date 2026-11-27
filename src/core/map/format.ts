@@ -1,7 +1,8 @@
 import { isSqlTypeName } from "../sqltype.js";
+import { relationalSchemaSvg } from "./diagram.js";
 import type { MappingForeignKey, MappingRelation, MappingResult } from "./types.js";
 
-export type MappingFormat = "text" | "md" | "sql" | "json";
+export type MappingFormat = "text" | "md" | "sql" | "json" | "svg";
 
 /** Stable dependency order; cycles are completed with ALTER TABLE in SQL. */
 export function dependencyOrder(relations: readonly MappingRelation[]): MappingRelation[] {
@@ -89,6 +90,7 @@ export function formatMapping(result: MappingResult, format: MappingFormat = "te
     case "md": return mappingMarkdown(result);
     case "sql": return mappingSql(result, defaultType);
     case "json": return JSON.stringify(result, null, 2) + "\n";
-    default: throw new Error("Format must be text, md, sql or json.");
+    case "svg": return relationalSchemaSvg(result);
+    default: throw new Error("Format must be text, md, sql, json or svg.");
   }
 }

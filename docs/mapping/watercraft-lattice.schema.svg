@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="479" height="740" viewBox="0 0 479 740" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g data-id="R:VEHICLE" class="rel-relation"><text x="106" y="46" font-size="14" font-weight="700" fill="#1f2328">VEHICLE</text>
+<g data-id="C:VEHICLE.Fleet_no" class="rel-column rel-pk"><rect x="106" y="88" width="80" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="146" y="108" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Fleet_no</text><line x1="118.2" y1="111" x2="173.8" y2="111" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:VEHICLE.Model" class="rel-column"><rect x="186" y="88" width="66" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="219" y="108" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Model</text></g>
+</g>
+<g data-id="R:LAND_VEHICLE" class="rel-relation"><text x="106" y="150" font-size="14" font-weight="700" fill="#1f2328">LAND_VEHICLE</text>
+<g data-id="C:LAND_VEHICLE.Fleet_no" class="rel-column rel-pk"><rect x="106" y="192" width="80" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="146" y="212" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Fleet_no</text><line x1="118.2" y1="215" x2="173.8" y2="215" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:LAND_VEHICLE.Wheel_count" class="rel-column"><rect x="186" y="192" width="110" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="241" y="212" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Wheel_count</text></g>
+</g>
+<g data-id="R:CAR" class="rel-relation"><text x="106" y="264" font-size="14" font-weight="700" fill="#1f2328">CAR</text>
+<g data-id="C:CAR.Fleet_no" class="rel-column rel-pk"><rect x="106" y="274" width="80" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="146" y="294" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Fleet_no</text><line x1="118.2" y1="297" x2="173.8" y2="297" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:CAR.Seats" class="rel-column"><rect x="186" y="274" width="61" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="216.5" y="294" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Seats</text></g>
+</g>
+<g data-id="R:MARINA" class="rel-relation"><text x="106" y="346" font-size="14" font-weight="700" fill="#1f2328">MARINA</text>
+<g data-id="C:MARINA.Marina_code" class="rel-column rel-pk"><rect x="106" y="378" width="109" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="160.5" y="398" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Marina_code</text><line x1="118.1" y1="401" x2="202.9" y2="401" stroke="#1f2328" stroke-width="1.2"/></g>
+</g>
+<g data-id="R:WATER_VEHICLE" class="rel-relation"><text x="106" y="440" font-size="14" font-weight="700" fill="#1f2328">WATER_VEHICLE</text>
+<g data-id="C:WATER_VEHICLE.Fleet_no" class="rel-column rel-pk"><rect x="106" y="482" width="80" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="146" y="502" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Fleet_no</text><line x1="118.2" y1="505" x2="173.8" y2="505" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:WATER_VEHICLE.Hull_class" class="rel-column"><rect x="186" y="482" width="90" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="231" y="502" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Hull_class</text></g>
+<g data-id="C:WATER_VEHICLE.MARINA_Marina_code" class="rel-column"><rect x="276" y="482" width="171" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="361.5" y="502" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">MARINA_Marina_code</text></g>
+</g>
+<g data-id="R:AMPHIBIAN" class="rel-relation"><text x="106" y="564" font-size="14" font-weight="700" fill="#1f2328">AMPHIBIAN</text>
+<g data-id="C:AMPHIBIAN.Fleet_no" class="rel-column rel-pk"><rect x="106" y="574" width="80" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="146" y="594" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Fleet_no</text><line x1="118.2" y1="597" x2="173.8" y2="597" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:AMPHIBIAN.Max_wave_height" class="rel-column"><rect x="186" y="574" width="142" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="257" y="594" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Max_wave_height</text></g>
+</g>
+<g data-id="R:BOAT" class="rel-relation"><text x="106" y="656" font-size="14" font-weight="700" fill="#1f2328">BOAT</text>
+<g data-id="C:BOAT.Fleet_no" class="rel-column rel-pk"><rect x="106" y="666" width="80" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="146" y="686" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Fleet_no</text><line x1="118.2" y1="689" x2="173.8" y2="689" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:BOAT.Draft" class="rel-column"><rect x="186" y="666" width="57" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="214.5" y="686" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Draft</text></g>
+</g>
+<g data-id="FK:LAND_VEHICLE.0" class="rel-fk"><polyline points="146,222 146,234 72,234 72,74 133,74 133,80" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="130,80 136,80 133,88" fill="#1f2328"/></g>
+<g data-id="FK:CAR.0" class="rel-fk"><polyline points="146,304 146,316 92,316 92,178 133,178 133,184" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="130,184 136,184 133,192" fill="#1f2328"/></g>
+<g data-id="FK:WATER_VEHICLE.0" class="rel-fk"><polyline points="146,512 146,524 32,524 32,64 159,64 159,80" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="156,80 162,80 159,88" fill="#1f2328"/></g>
+<g data-id="FK:WATER_VEHICLE.1" class="rel-fk"><polyline points="362,512 362,534 62,534 62,364 161,364 161,370" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="158,370 164,370 161,378" fill="#1f2328"/></g>
+<g data-id="FK:AMPHIBIAN.0" class="rel-fk"><polyline points="133,604 133,616 42,616 42,168 159,168 159,184" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="156,184 162,184 159,192" fill="#1f2328"/></g>
+<g data-id="FK:AMPHIBIAN.1" class="rel-fk"><polyline points="159,604 159,626 82,626 82,468 133,468 133,474" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="130,474 136,474 133,482" fill="#1f2328"/></g>
+<g data-id="FK:BOAT.0" class="rel-fk"><polyline points="146,696 146,708 52,708 52,458 159,458 159,474" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="156,474 162,474 159,482" fill="#1f2328"/></g>
+</svg>

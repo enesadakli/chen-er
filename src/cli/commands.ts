@@ -146,15 +146,17 @@ export async function serveCommand(modelPath: string, options: ServeCommandOptio
 }
 
 export interface MapCommandOptions {
-  format?: import("../core/map/format.js").MappingFormat;
+  /** `png` is the relational schema diagram rasterized; it needs `out`. */
+  format?: import("../core/map/format.js").MappingFormat | "png";
   out?: string;
   defaultType?: string;
 }
 
 export async function mapCommand(modelPath: string, options: MapCommandOptions = {}): Promise<CommandResult> {
   try {
+    if (options.format === "png" && !options.out) return { exitCode: 2, stdout: "", stderr: "PNG output needs -o <file.png>." };
     const { mapFile, writeMappingOutput } = await import("../app/map.js");
-    const { formatMapping } = await import("../core/map/index.js");
+    const { formatMapping, relationalSchemaSvg } = await import("../core/map/index.js");
     const result = mapFile(modelPath);
     if (!result.mapping) return {
       exitCode: 1,
@@ -163,9 +165,11 @@ export async function mapCommand(modelPath: string, options: MapCommandOptions =
     };
     const content = options.format === "json"
       ? JSON.stringify({ ...result.mapping, diagnostics: result.diagnostics }, null, 2) + "\n"
-      : formatMapping(result.mapping, options.format, options.defaultType);
+      : options.format === "png"
+        ? (await import("../app/render.js")).svgToPng(relationalSchemaSvg(result.mapping))
+        : formatMapping(result.mapping, options.format, options.defaultType);
     if (options.out) writeMappingOutput(modelPath, options.out, content);
-    return { exitCode: 0, stdout: options.out ?? content.trimEnd(), stderr: formatDiagnostics(result.diagnostics) };
+    return { exitCode: 0, stdout: options.out ?? (content as string).trimEnd(), stderr: formatDiagnostics(result.diagnostics) };
   } catch (error) {
     return failure(error);
   }

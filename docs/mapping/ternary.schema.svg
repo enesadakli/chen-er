@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="535" height="432" viewBox="0 0 535 432" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g data-id="R:HOST" class="rel-relation"><text x="66" y="46" font-size="14" font-weight="700" fill="#1f2328">HOST</text>
+<g data-id="C:HOST.HostId" class="rel-column rel-pk"><rect x="66" y="78" width="68" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="100" y="98" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">HostId</text><line x1="78.4" y1="101" x2="121.6" y2="101" stroke="#1f2328" stroke-width="1.2"/></g>
+</g>
+<g data-id="R:ROOM" class="rel-relation"><text x="66" y="140" font-size="14" font-weight="700" fill="#1f2328">ROOM</text>
+<g data-id="C:ROOM.RoomId" class="rel-column rel-pk"><rect x="66" y="172" width="75" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="103.5" y="192" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">RoomId</text><line x1="78.3" y1="195" x2="128.7" y2="195" stroke="#1f2328" stroke-width="1.2"/></g>
+</g>
+<g data-id="R:TOPIC" class="rel-relation"><text x="66" y="234" font-size="14" font-weight="700" fill="#1f2328">TOPIC</text>
+<g data-id="C:TOPIC.TopicId" class="rel-column rel-pk"><rect x="66" y="266" width="74" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="103" y="286" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">TopicId</text><line x1="78.1" y1="289" x2="127.9" y2="289" stroke="#1f2328" stroke-width="1.2"/></g>
+</g>
+<g data-id="R:BOOKS" class="rel-relation"><text x="66" y="328" font-size="14" font-weight="700" fill="#1f2328">BOOKS</text>
+<g data-id="C:BOOKS.HOST_HostId" class="rel-column rel-pk"><rect x="66" y="338" width="113" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="122.5" y="358" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">HOST_HostId</text><line x1="78.2" y1="361" x2="166.8" y2="361" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:BOOKS.TOPIC_TopicId" class="rel-column rel-pk"><rect x="179" y="338" width="123" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="240.5" y="358" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">TOPIC_TopicId</text><line x1="191.1" y1="361" x2="289.9" y2="361" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:BOOKS.ROOM_RoomId" class="rel-column rel-pk"><rect x="302" y="338" width="124" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="364" y="358" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">ROOM_RoomId</text><line x1="314.1" y1="361" x2="413.9" y2="361" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:BOOKS.StartsAt" class="rel-column"><rect x="426" y="338" width="77" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="464.5" y="358" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">StartsAt</text></g>
+</g>
+<g data-id="FK:BOOKS.0" class="rel-fk"><polyline points="123,368 123,380 32,380 32,64 100,64 100,70" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="97,70 103,70 100,78" fill="#1f2328"/></g>
+<g data-id="FK:BOOKS.1" class="rel-fk"><polyline points="241,368 241,390 52,390 52,252 103,252 103,258" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="100,258 106,258 103,266" fill="#1f2328"/></g>
+<g data-id="FK:BOOKS.2" class="rel-fk"><polyline points="364,368 364,400 42,400 42,158 104,158 104,164" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="101,164 107,164 104,172" fill="#1f2328"/></g>
+</svg>

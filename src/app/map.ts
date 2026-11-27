@@ -11,7 +11,7 @@ export function mapText(text: string): MappingResponse {
 }
 export const mapFile = (path: string) => mapText(readFileSync(path, "utf8"));
 
-export function writeMappingOutput(modelPath: string, out: string, content: string): void {
+export function writeMappingOutput(modelPath: string, out: string, content: string | Buffer): void {
   if (resolve(modelPath) === resolve(out)) throw new Error("Mapping output must differ from the input model path.");
   writeFileSync(out, content);
 }

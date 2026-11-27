@@ -6,7 +6,7 @@ import { lint, RULES, LINT_DISCLAIMER } from "../core/lint/index.js";
 import { parseModel } from "../core/normalize.js";
 import { Model } from "../core/schema.js";
 import { mapText } from "../app/map.js";
-import { mappingMarkdown } from "../core/map/index.js";
+import { mappingMarkdown, relationalSchemaSvg } from "../core/map/index.js";
 
 const source = {
   model: z.string().optional().describe("Complete .er.yaml model text. Supply exactly one of model or path."),
@@ -20,13 +20,17 @@ export const lintInput = z.object({
   disable: z.array(z.string()).optional().describe("Lint rule ids to skip; structural parsing errors cannot be disabled."),
 }).strict().refine(exactlyOne, "Supply exactly one of model or path.");
 
-export const mapInput = z.object(source).strict().refine(exactlyOne, "Supply exactly one of model or path.");
+export const mapInput = z.object({
+  ...source,
+  diagram: z.boolean().optional().describe("Also return the relational schema diagram as SVG text."),
+}).strict().refine(exactlyOne, "Supply exactly one of model or path.");
 
 export async function mapEr(input: z.infer<typeof mapInput>, io: ToolIO): Promise<CallToolResult> {
   const args = mapInput.parse(input);
   const result = mapText(args.model ?? await io.readText(args.path!));
   return textResult({
     ...(result.mapping ? { ...result.mapping, md: mappingMarkdown(result.mapping) } : {}),
+    ...(result.mapping && args.diagram ? { svg: relationalSchemaSvg(result.mapping) } : {}),
     diagnostics: result.diagnostics,
     disclaimer: LINT_DISCLAIMER,
   }, !result.mapping);

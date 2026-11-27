@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="512" viewBox="0 0 424 512" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g data-id="R:VEHICLE" class="rel-relation"><text x="76" y="46" font-size="14" font-weight="700" fill="#1f2328">VEHICLE</text>
+<g data-id="C:VEHICLE.Vin" class="rel-column rel-pk"><rect x="76" y="98" width="48" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="100" y="118" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Vin</text><line x1="89.3" y1="121" x2="110.7" y2="121" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:VEHICLE.Vehicle_type" class="rel-column"><rect x="124" y="98" width="109" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="178.5" y="118" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Vehicle_type</text></g>
+</g>
+<g data-id="R:CAR" class="rel-relation"><text x="76" y="160" font-size="14" font-weight="700" fill="#1f2328">CAR</text>
+<g data-id="C:CAR.Vin" class="rel-column rel-pk"><rect x="76" y="170" width="48" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="100" y="190" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Vin</text><line x1="89.3" y1="193" x2="110.7" y2="193" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:CAR.Seat_count" class="rel-column"><rect x="124" y="170" width="98" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="173" y="190" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Seat_count</text></g>
+</g>
+<g data-id="R:DEPOT" class="rel-relation"><text x="76" y="242" font-size="14" font-weight="700" fill="#1f2328">DEPOT</text>
+<g data-id="C:DEPOT.Depot_code" class="rel-column rel-pk"><rect x="76" y="274" width="104" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="128" y="294" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Depot_code</text><line x1="88.3" y1="297" x2="167.7" y2="297" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:DEPOT.Name" class="rel-column"><rect x="180" y="274" width="63" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="211.5" y="294" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Name</text></g>
+</g>
+<g data-id="R:ELECTRIC_VEHICLE" class="rel-relation"><text x="76" y="336" font-size="14" font-weight="700" fill="#1f2328">ELECTRIC_VEHICLE</text>
+<g data-id="C:ELECTRIC_VEHICLE.Vin" class="rel-column rel-pk"><rect x="76" y="346" width="48" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="100" y="366" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Vin</text><line x1="89.3" y1="369" x2="110.7" y2="369" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:ELECTRIC_VEHICLE.Battery_capacity" class="rel-column"><rect x="124" y="346" width="134" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="191" y="366" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Battery_capacity</text></g>
+</g>
+<g data-id="R:TRUCK" class="rel-relation"><text x="76" y="418" font-size="14" font-weight="700" fill="#1f2328">TRUCK</text>
+<g data-id="C:TRUCK.Vin" class="rel-column rel-pk"><rect x="76" y="428" width="48" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="100" y="448" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Vin</text><line x1="89.3" y1="451" x2="110.7" y2="451" stroke="#1f2328" stroke-width="1.2"/></g>
+<g data-id="C:TRUCK.Payload_limit" class="rel-column"><rect x="124" y="428" width="111" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="179.5" y="448" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">Payload_limit</text></g>
+<g data-id="C:TRUCK.DEPOT_Depot_code" class="rel-column"><rect x="235" y="428" width="157" height="30" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/><text x="313.5" y="448" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">DEPOT_Depot_code</text></g>
+</g>
+<g data-id="FK:CAR.0" class="rel-fk"><polyline points="100,200 100,212 62,212 62,84 88,84 88,90" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="85,90 91,90 88,98" fill="#1f2328"/></g>
+<g data-id="FK:ELECTRIC_VEHICLE.0" class="rel-fk"><polyline points="100,376 100,388 42,388 42,74 100,74 100,90" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="97,90 103,90 100,98" fill="#1f2328"/></g>
+<g data-id="FK:TRUCK.0" class="rel-fk"><polyline points="100,458 100,470 32,470 32,64 112,64 112,90" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="109,90 115,90 112,98" fill="#1f2328"/></g>
+<g data-id="FK:TRUCK.1" class="rel-fk"><polyline points="314,458 314,480 52,480 52,260 128,260 128,266" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round"/><polygon points="125,266 131,266 128,274" fill="#1f2328"/></g>
+</svg>

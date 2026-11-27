@@ -6,6 +6,7 @@ import { dependencyOrder } from "./format.js";
 export type * from "./types.js";
 export type { MappingFormat } from "./format.js";
 export { formatMapping, mappingMarkdown, mappingText, mappingSql } from "./format.js";
+export * from "./diagram.js";
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 const sorted = <T extends { name: string }>(items: readonly T[]) => [...items].sort((a, b) => compare(a.name, b.name));
